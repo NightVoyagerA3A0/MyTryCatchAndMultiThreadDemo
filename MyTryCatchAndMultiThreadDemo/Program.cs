@@ -1,5 +1,6 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
+using System.Reflection.Metadata.Ecma335;
 using System.Security.Cryptography.X509Certificates;
 
 namespace AscensionPath
@@ -18,8 +19,8 @@ namespace AscensionPath
         {
             Console.WriteLine("Hello, World!");
         }
-    
-   
+
+
 
 
         public class MathEvents
@@ -40,14 +41,14 @@ namespace AscensionPath
             //{
             //    {MathFunctions.add,MathAddEvent},
             //    {MathFunctions.minus ,MathMinusEvent},
-           //     {MathFunctions.time ,MathTimeEvent},
-           //     {MathFunctions.division ,MathDivisionEvent},
-           // };
- 
+            //     {MathFunctions.time ,MathTimeEvent},
+            //     {MathFunctions.division ,MathDivisionEvent},
+            // };
+
 
             //public List<Array> funcList = new List<Array>();
-            
-            
+
+
             public MathConsole()
             {
                 MathAddEvent += AddLogic;
@@ -56,7 +57,7 @@ namespace AscensionPath
                 MathDivisionEvent += DivisionLogic;
 
             }
-            public float OnInvoke(List<float> args , MathFunctions thisFunction)
+            public float OnInvoke(List<float> args, MathFunctions thisFunction)
             {
                 float result = 0;
                 switch (thisFunction)
@@ -65,7 +66,7 @@ namespace AscensionPath
                         ;
                         return MathAddEvent?.Invoke(args) ?? 0f;
                     case MathFunctions.minus:
-                        
+
                         return MathMinusEvent?.Invoke(args) ?? 0f;
                     case MathFunctions.time:
                         MathTimeEvent?.Invoke(args);
@@ -75,7 +76,7 @@ namespace AscensionPath
                         return MathDivisionEvent?.Invoke(args) ?? 0f;
                     default:
                         return result;
-                            
+
                 }
             }
 
@@ -86,21 +87,49 @@ namespace AscensionPath
 
             public float MinusLogic(List<float> args)
             {
-                float arg0 = args[0];
-                return 2*arg0 - (float)args.Sum();
+                float first = args[0];
+                //return 2*first - (float)args.Sum();
+                return first - (float)args.Skip(1).Sum();
             }
 
             public float DivisionLogic(List<float> args)
             {
-                if(args.Any( v => v == 0))
+                try
                 {
-                    return 0f;
-                }
-                //float arg0 = args[0];
-                //return 2 * arg0 - (float)args.Sum();
+                    if (args == null || args.Count < 2)
+                    {
+                        Console.WriteLine($"[Warning]Invalid args: Null list");
+                        throw new ArgumentException("Invalid args: Null or too few elements.");
+                        //return 0f;
+                    }
 
-                //?连除还真不好搞，连乘同理，那先不搞了,两个都定义到DivisionLogic上。
-                return 0f;
+
+                    if (args.Skip(1).Any(v => v == 0))
+                    {
+                        Console.WriteLine($"[Warning]Invalid args: divisor equals 0.");
+                        throw new DivideByZeroException("Invalid args: divisor equals 0.");
+                        //return 0f;
+                    }
+
+                    if (args[0] == 0)
+                    {
+                        return 0f;
+                    }
+
+                    float first = args[0];
+
+                    for (int i = 1; i < args.Count; i++)
+                    {
+                        first /= args[i];
+                    }
+
+                    return first;
+                }
+
+                catch
+                {
+
+                }
             }
 
             //歪门邪道其之一
@@ -116,6 +145,6 @@ namespace AscensionPath
 
             }
         }
-     }
+    }
 
 }
