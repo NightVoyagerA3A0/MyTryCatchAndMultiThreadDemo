@@ -2,6 +2,7 @@
 
 using System.Reflection.Metadata.Ecma335;
 using System.Security.Cryptography.X509Certificates;
+using System.Security.Principal;
 
 namespace AscensionPath
 {
@@ -18,17 +19,10 @@ namespace AscensionPath
         static void Main()
         {
             Console.WriteLine("Hello, World!");
-        }
-
-
-
-
-        public class MathEvents
-        {
-
-
+            MathConsole console = new MathConsole();
 
         }
+
 
         public class MathConsole
         {
@@ -55,6 +49,7 @@ namespace AscensionPath
                 MathMinusEvent += MinusLogic;
                 MathTimeEvent += DivisionLogic;
                 MathDivisionEvent += DivisionLogic;
+                Random rng = new Random();
 
             }
             public float OnInvoke(List<float> args, MathFunctions thisFunction)
@@ -69,7 +64,7 @@ namespace AscensionPath
 
                         return MathMinusEvent?.Invoke(args) ?? 0f;
                     case MathFunctions.time:
-                        MathTimeEvent?.Invoke(args);
+                        //MathTimeEvent?.Invoke(args);
                         return MathTimeEvent?.Invoke(args) ?? 0f;
                     case MathFunctions.division:
 
@@ -98,7 +93,7 @@ namespace AscensionPath
                 {
                     if (args == null || args.Count < 2)
                     {
-                        Console.WriteLine($"[Warning]Invalid args: Null list");
+                        Console.WriteLine($"[Warning][MathLogic.cs]");
                         throw new ArgumentException("Invalid args: Null or too few elements.");
                         //return 0f;
                     }
@@ -106,7 +101,7 @@ namespace AscensionPath
 
                     if (args.Skip(1).Any(v => v == 0))
                     {
-                        Console.WriteLine($"[Warning]Invalid args: divisor equals 0.");
+                        Console.WriteLine($"[Warning][MathLogic.cs]");
                         throw new DivideByZeroException("Invalid args: divisor equals 0.");
                         //return 0f;
                     }
@@ -126,9 +121,10 @@ namespace AscensionPath
                     return first;
                 }
 
-                catch
+                catch (Exception ex)
                 {
-
+                    Console.WriteLine(ex.Message);
+                    return float.NaN;
                 }
             }
 
@@ -142,6 +138,40 @@ namespace AscensionPath
             //  }
             public void Run()
             {
+                bool thisExitYesNO = false;
+                List<float> thisList = new List<float>([1, 2, 3, 4, 5]);
+                List<float> errorList = new List<float>([1, 2, 0, 4, 5]);
+                List<float> errorNullList =  null;
+                List<float> errorLackArgList = new List<float>([1]);
+                List<List<float>> argsList = new List<List<float>>();
+                argsList.Add(thisList);
+                argsList.Add(errorList);
+                argsList.Add(errorNullList);
+                argsList.Add(errorLackArgList);
+                while (!thisExitYesNO)
+                {
+                    Console.WriteLine("测试开始！已经定义了一个数组！只能输入代码得到结果:");
+                    string name = Console.ReadLine();
+                    if (MathFunctions.TryParse(name, out MathFunctions thisfunc)) {
+
+                        for(int i = 0; i < argsList.Count; i++)
+                        {
+                            var onDisplay = OnInvoke(argsList[i], thisfunc);
+                            Console.WriteLine($"数组{i}的运算结果是:{onDisplay.ToString() ?? "NaN"}");
+
+                            
+                        }
+                        
+                    }
+                    else if(name == "exit" || name == "x")
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        Console.WriteLine($"不正确的运算符：{name}");
+                    }
+                }
 
             }
         }
